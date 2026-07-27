@@ -12,13 +12,15 @@ def design_primers(guides, params):
     """Design primers for each guide sequence."""
     _logger.info('Designing primers...')
     primers = {}
-    
+
     size_range = [list(map(int, sr.split('-'))) for sr in params['size_range']]
     if params['num_pairs'] < 1:
         params['num_pairs'] = 1
         _logger.warning('Number of primer pairs must be at least 1. '
                         'Designing 1 primer pair per target site.')
-    primer3.setP3Globals({
+
+    # Set up global primer3 parameters (for primer3-py v2.x API)
+    global_args = {
         'PRIMER_OPT_SIZE': params['primer_opt'],
         'PRIMER_MIN_SIZE': params['primer_min'],
         'PRIMER_MAX_SIZE': params['primer_max'],
@@ -26,8 +28,8 @@ def design_primers(guides, params):
         'PRIMER_PRODUCT_SIZE_RANGE': size_range,
         'PRIMER_NUM_RETURN': params['num_pairs'],
         'PRIMER_MAX_POLY_X': params['max_poly_x'],
-    })
-    
+    }
+
     for id, guide in guides.items():
         primers[id] = {'guide': guide}
         if not (guide.get('L_flank_seq') and guide.get('R_flank_seq')):
@@ -42,11 +44,16 @@ def design_primers(guides, params):
         target_window = params['target'] if params['target'] > 0 else 0
         target_flank = int((target_window - len(guide['seq'])) / 2)
         target  = (len(guide['L_flank_seq']) - target_flank, target_window)
-        primer_info = primer3.designPrimers({
-            'SEQUENCE_ID': id,
-            'SEQUENCE_TEMPLATE': seq,
-            'SEQUENCE_TARGET': target,
-        })
+
+        # Use new primer3-py v2.x API: design_primers() with seq_args and global_args
+        primer_info = primer3.design_primers(
+            seq_args={
+                'SEQUENCE_ID': id,
+                'SEQUENCE_TEMPLATE': seq,
+                'SEQUENCE_TARGET': target,
+            },
+            global_args=global_args
+        )
         primer_pairs = process_primers(primer_info, params['num_pairs'])
         calc_primer_coordinates(primer_pairs, guide['flank_start'], guide['cut_site'])
         primers[id]['pairs'] = primer_pairs

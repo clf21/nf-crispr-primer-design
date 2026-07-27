@@ -1,5 +1,7 @@
 # pfizer-opensource/nf-crispr-primer-design
 
+> **Version 2.0.0 Update**: This version includes major dependency updates with security fixes and updated bioinformatics tools. See [CHANGELOG.md](CHANGELOG.md) for details on breaking changes.
+
 ## Introduction
 
 **pfizer-opensource/nf-crispr-primer-design** is a bioinformatics pipeline that designs primers

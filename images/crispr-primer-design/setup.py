@@ -19,9 +19,9 @@ setup(
         ],
     },
     install_requires=[
-        'pyyaml>=5.1.2',
-        'confuse>=1.7.0,<2',
-        'primer3-py>=0.6.1,<1',
+        'pyyaml>=6.0.3',
+        'confuse>=2.2.0,<3',
+        'primer3-py>=2.3.0,<3',
     ],
     author="Jason Arroyo",
     author_email="Jason.Arroyo@pfizer.com"

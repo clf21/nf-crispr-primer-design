@@ -1,7 +1,7 @@
-ARG VERSION=0.3.11
+ARG VERSION=1.0.0
 
 ## BUILD PHASE #########################################################
-FROM alpine:3.15 AS build-base
+FROM alpine:3.23 AS build-base
 
 # Install build dependencies
 RUN apk --no-cache add \
@@ -27,39 +27,23 @@ RUN python3 -m venv /opt/primer-design \
  && pip3 install /build \
  && [[ "$(CRISPR_primer_design --version)" == "${VERSION}" ]]
 
-# Download, patch and build Bowtie2 2.3.4.3
+# Download and build Bowtie2 2.5.5
 FROM build-base AS build-bowtie2
 
-COPY <<'EOF' /tmp/bowtie2/bowtie2.patch
-diff --color -ruN bowtie2-2.3.4.3/processor_support.h bowtie2-2.3.4.3.modified/processor_support.h
---- bowtie2-2.3.4.3/processor_support.h	2018-08-27 22:19:51.000000000 +0100
-+++ bowtie2-2.3.4.3.modified/processor_support.h	2024-02-20 17:55:37.633253775 +0000
-@@ -49,7 +49,7 @@
- #elif defined(USING_GCC_COMPILER)
-         __get_cpuid(0x1, &regs.EAX, &regs.EBX, &regs.ECX, &regs.EDX);
- #else
--        std::cerr << “ERROR: please define __cpuid() for this build.\n”; 
-+        std::cerr << "ERROR: please define __cpuid() for this build.\n"; 
-         assert(0);
- #endif
-         if( !( (regs.ECX & BIT(20)) && (regs.ECX & BIT(23)) ) ) return false;
-EOF
-
-RUN cd /tmp/bowtie2 \
- && wget -O bowtie2.zip https://downloads.sourceforge.net/project/bowtie-bio/bowtie2/2.3.4.3/bowtie2-2.3.4.3-source.zip \
+RUN cd /tmp && mkdir -p bowtie2 && cd /tmp/bowtie2 \
+ && wget -O bowtie2.zip https://downloads.sourceforge.net/project/bowtie-bio/bowtie2/2.5.5/bowtie2-2.5.5-source.zip \
  && unzip bowtie2.zip \
- && patch -p0 < bowtie2.patch \
- && cd bowtie2-2.3.4.3 \
+ && cd bowtie2-2.5.5 \
  && make
 
-# Download, build and install Samtools 1.9
+# Download, build and install Samtools 1.24
 FROM build-base AS build-samtools
 
 RUN mkdir -p /tmp/samtools \
  && cd /tmp/samtools \
- && wget -O samtools.tar.gz https://github.com/samtools/samtools/releases/download/1.9/samtools-1.9.tar.bz2 \
+ && wget -O samtools.tar.gz https://github.com/samtools/samtools/releases/download/1.24/samtools-1.24.tar.bz2 \
  && tar -xf samtools.tar.gz \
- && cd samtools-1.9 \
+ && cd samtools-1.24 \
  && ./configure --prefix=/opt/samtools \
  && make \
  && make install
@@ -69,12 +53,12 @@ FROM build-base AS build-bedtools
 
 RUN mkdir -p /opt/bedtools/bin \
  && cd /opt/bedtools/bin \
- && wget -O bedtools https://github.com/arq5x/bedtools2/releases/download/v2.30.0/bedtools.static.binary \
+ && wget -O bedtools https://github.com/arq5x/bedtools2/releases/download/v2.31.1/bedtools.static.binary \
  && chmod 755 bedtools
 
 ## RUNTIME #############################################################
 
-FROM alpine:3.15
+FROM alpine:3.23
 ARG VERSION
 
 # Install runtime dependencies
@@ -96,15 +80,15 @@ COPY --from=build-primer-design /opt/primer-design /opt/primer-design
 
 # Install Bowtie2
 COPY --from=build-bowtie2 \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2 \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-align-s \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-align-l \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-build \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-build-s \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-build-l \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-inspect \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-inspect-s \
-  /tmp/bowtie2/bowtie2-2.3.4.3/bowtie2-inspect-l \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2 \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-align-s \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-align-l \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-build \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-build-s \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-build-l \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-inspect \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-inspect-s \
+  /tmp/bowtie2/bowtie2-2.5.5/bowtie2-inspect-l \
   /opt/bowtie2/bin/
 
 # Install Samtools
