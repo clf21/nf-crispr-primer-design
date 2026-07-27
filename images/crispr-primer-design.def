@@ -65,15 +65,19 @@ From: alpine:3.23
     make
     make install
 
-    # Download and install Bedtools 2.31.1
+    # Download, build and install Bedtools 2.31.1
+    mkdir -p /tmp/bedtools
+    cd /tmp/bedtools
+    wget -O bedtools.tar.gz https://github.com/arq5x/bedtools2/archive/refs/tags/v2.31.1.tar.gz
+    tar -xzf bedtools.tar.gz
+    cd bedtools2-2.31.1
+    make
     mkdir -p /opt/bedtools/bin
-    cd /opt/bedtools/bin
-    wget -O bedtools https://github.com/arq5x/bedtools2/releases/download/v2.31.1/bedtools.static.binary
-    chmod 755 bedtools
+    cp bin/* /opt/bedtools/bin/
 
     # Cleanup build dependencies and temporary files
     apk del build-base bzip2-dev curl-dev libtbb-dev ncurses-dev python3-dev wget xz-dev zlib-dev
-    rm -rf /tmp/bowtie2 /tmp/samtools /build
+    rm -rf /tmp/bowtie2 /tmp/samtools /tmp/bedtools /build
 
 %environment
     export PATH=/opt/primer-design/bin:/opt/bowtie2/bin:/opt/samtools/bin:/opt/bedtools/bin:$PATH
