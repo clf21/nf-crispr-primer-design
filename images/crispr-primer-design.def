@@ -65,12 +65,12 @@ From: alpine:3.23
     make
     make install
 
-    # Download, build and install Bedtools 2.31.1
+    # Download, build and install Bedtools 2.30.0
     mkdir -p /tmp/bedtools
     cd /tmp/bedtools
-    wget -O bedtools.tar.gz https://github.com/arq5x/bedtools2/archive/refs/tags/v2.31.1.tar.gz
+    wget -O bedtools.tar.gz https://github.com/arq5x/bedtools2/archive/refs/tags/v2.30.0.tar.gz
     tar -xzf bedtools.tar.gz
-    cd bedtools2-2.31.1
+    cd bedtools2-2.30.0
     make
     mkdir -p /opt/bedtools/bin
     cp bin/* /opt/bedtools/bin/
