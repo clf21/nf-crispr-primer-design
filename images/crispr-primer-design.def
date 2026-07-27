@@ -43,8 +43,8 @@ From: alpine:3.23
     mkdir -p /tmp/bowtie2
     cd /tmp/bowtie2
 
-    wget -O bowtie2.zip https://downloads.sourceforge.net/project/bowtie-bio/bowtie2/2.5.5/bowtie2-2.5.5-source.zip
-    unzip bowtie2.zip
+    wget -O bowtie2.tar.gz https://github.com/BenLangmead/bowtie2/archive/refs/tags/v2.5.5.tar.gz
+    tar -xzf bowtie2.tar.gz
     cd bowtie2-2.5.5
     make
 
