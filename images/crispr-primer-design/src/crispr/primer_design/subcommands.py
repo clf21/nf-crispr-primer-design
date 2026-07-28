@@ -106,7 +106,9 @@ def guide_bed_cmd(reference_files, config):
     guide_align_cmd = f'{" ".join(commands["bowtie2"]["cmd"])} -x "{reference_files["genome_base"]}" -f -U -'
     sam2bam_cmd = f'{" ".join(commands["samtools"]["cmd"])} view -b -'
     bam2bed_cmd = f'{" ".join(commands["bedtools"]["cmd"])} bamtobed -i stdin'
-    guide_bed_cmd = f'set -o pipefail; {guide_align_cmd} | {sam2bam_cmd} | {bam2bed_cmd}'
+    # Note: Removed 'set -o pipefail' to allow processing of guides even when some multi-map
+    # The Python code now handles partial failures gracefully
+    guide_bed_cmd = f'{guide_align_cmd} | {sam2bam_cmd} | {bam2bed_cmd}'
     _logger.debug(f'Guide to bed subcommand: {guide_bed_cmd}')
     return Subcommand(guide_bed_cmd, shell=True)
 

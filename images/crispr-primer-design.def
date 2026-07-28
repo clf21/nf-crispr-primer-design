@@ -2,7 +2,7 @@ Bootstrap: docker
 From: alpine:3.23
 
 %arguments
-    VERSION=1.0.2
+    VERSION=1.0.3
 
 %files
     crispr-primer-design /build
@@ -84,7 +84,7 @@ From: alpine:3.23
 
 %labels
     Author Jason Arroyo (Pfizer)
-    Version 1.0.2
+    Version 1.0.3
     Description CRISPR primer design tool with Bowtie2, Samtools, and Bedtools
 
 %help

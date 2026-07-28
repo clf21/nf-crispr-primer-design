@@ -15,7 +15,7 @@ from .primers import design_primers, designer, make_primers_table, make_primers_
 from .ref_genomes import get_reference_files, get_ref_names
 
 
-__version__ = '1.0.2'
+__version__ = '1.0.3'
 program_name = 'CRISPR primer design'
 program_info = f'{program_name} v{__version__}, using {designer}'
 _logger = logging.getLogger(__name__)
