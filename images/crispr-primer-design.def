@@ -65,15 +65,11 @@ From: alpine:3.23
     make
     make install
 
-    # Download pre-built Bedtools static binary
-    # Using an alternative download method for the static binary
+    # Download and install Bedtools 2.30.0
     mkdir -p /opt/bedtools/bin
     cd /opt/bedtools/bin
-    # Try downloading from githubusercontent (raw file hosting)
-    wget --no-check-certificate -O bedtools https://github.com/arq5x/bedtools2/releases/download/v2.30.0/bedtools.static || \
-    wget --no-check-certificate -O bedtools "https://objects.githubusercontent.com/github-production-release-asset-2e65be/13507657/75aa3800-fcd6-11ea-9f7a-15f5a8a2e699?X-Amz-Algorithm=AWS4-HMAC-SHA256" || \
-    echo "Warning: Could not download bedtools binary"
-    chmod 755 bedtools || true
+    wget --no-check-certificate -O bedtools https://github.com/arq5x/bedtools2/releases/download/v2.30.0/bedtools.static.binary
+    chmod 755 bedtools
 
     # Cleanup build dependencies and temporary files
     apk del build-base bzip2-dev curl-dev libtbb-dev ncurses-dev python3-dev wget xz-dev zlib-dev
