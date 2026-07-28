@@ -1,4 +1,4 @@
-ARG VERSION=1.0.1
+ARG VERSION=1.0.2
 
 ## BUILD PHASE #########################################################
 FROM alpine:3.23 AS build-base

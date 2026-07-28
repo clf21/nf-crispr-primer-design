@@ -91,11 +91,15 @@ def get_guide_coordinates(guides, reference_files, config):
         })
         guides_aligned.add(guide_id)
 
-    if guide_bed.returncode != 0:
-        raise PrimerDesignGuideError('Guide alignment failed.')
-
     # Check for guides that didn't align uniquely
     failed_guides = set(guides_to_align.keys()) - guides_aligned
+
+    # Only fail on command error if no guides aligned at all
+    # (returncode might be non-zero due to pipefail with multi-mappers)
+    if guide_bed.returncode != 0 and len(guides_aligned) == 0:
+        raise PrimerDesignGuideError(
+            'Guide alignment command failed. Check that reference genome is properly indexed.'
+        )
     if failed_guides:
         _logger.warning(
             'The following guides did not align uniquely to the reference genome '
