@@ -71,20 +71,49 @@ def process_guide_input(input, input_format):
 def get_guide_coordinates(guides, reference_files, config):
     """Get the genomic coordinates of each guide."""
     guide_bed = guide_bed_cmd(reference_files, config)
+
+    # Track which guides need alignment
+    guides_to_align = {id: guide for id, guide in guides.items() if guide['do_align']}
+    guides_aligned = set()
+
     guide_input = (f'>{id}\n{guide["seq"]}\n'
-                   for id, guide in guides.items()
-                   if guide['do_align'])
+                   for id, guide in guides_to_align.items())
+
     for bed in guide_bed.communicate(''.join(guide_input)):
         fields = bed.rstrip('\r\n').split('\t')
-        guides[fields[3]].update({
+        guide_id = fields[3]
+        guides[guide_id].update({
             'chr': fields[0],
             'start': int(fields[1]),
             'end': int(fields[2]),
             'strand': fields[5],
             'do_align': False,
         })
+        guides_aligned.add(guide_id)
+
     if guide_bed.returncode != 0:
         raise PrimerDesignGuideError('Guide alignment failed.')
+
+    # Check for guides that didn't align uniquely
+    failed_guides = set(guides_to_align.keys()) - guides_aligned
+    if failed_guides:
+        _logger.warning(
+            'The following guides did not align uniquely to the reference genome '
+            'and will be skipped (may have 0 or >1 alignments): %s',
+            ', '.join(sorted(failed_guides))
+        )
+        _logger.warning(
+            '%d of %d guides aligned uniquely and will proceed to primer design.',
+            len(guides_aligned),
+            len(guides_to_align)
+        )
+
+    # Check if ALL guides failed
+    if len(guides_aligned) == 0 and len(guides_to_align) > 0:
+        raise PrimerDesignGuideError(
+            'No guides aligned uniquely to the reference genome. '
+            'Check that guide sequences match the selected reference genome.'
+        )
 
 def annotate_guide_site(guide, id=None):
     """Determine the cut site and genomic sequence of a guide."""
