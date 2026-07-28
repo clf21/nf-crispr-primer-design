@@ -65,22 +65,16 @@ From: alpine:3.23
     make
     make install
 
-    # Download, build and install Bedtools 2.30.0
-    mkdir -p /tmp/bedtools
-    cd /tmp/bedtools
-    wget -O bedtools.tar.gz https://github.com/arq5x/bedtools2/archive/refs/tags/v2.30.0.tar.gz
-    tar -xzf bedtools.tar.gz
-    cd bedtools2-2.30.0
-    make
-    mkdir -p /opt/bedtools/bin
-    cp bin/* /opt/bedtools/bin/
+    # Install Bedtools from Alpine packages
+    # Alpine 3.23 includes bedtools in the community repository
+    apk add --no-cache bedtools
 
     # Cleanup build dependencies and temporary files
     apk del build-base bzip2-dev curl-dev libtbb-dev ncurses-dev python3-dev wget xz-dev zlib-dev
-    rm -rf /tmp/bowtie2 /tmp/samtools /tmp/bedtools /build
+    rm -rf /tmp/bowtie2 /tmp/samtools /build
 
 %environment
-    export PATH=/opt/primer-design/bin:/opt/bowtie2/bin:/opt/samtools/bin:/opt/bedtools/bin:$PATH
+    export PATH=/opt/primer-design/bin:/opt/bowtie2/bin:/opt/samtools/bin:$PATH
 
 %labels
     Author Jason Arroyo (Pfizer)
